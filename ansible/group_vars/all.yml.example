@@ -1,0 +1,11 @@
+repository_url: https://github.com/prakash200627/realtime-queue-dashboard.git
+repository_version: main
+app_directory: /opt/realtime-queue-dashboard
+# Store production values in an Ansible Vault file named group_vars/vault.yml.
+app_env:
+  POSTGRES_DB: realtime_queue
+  POSTGRES_USER: realtime_queue
+  POSTGRES_PASSWORD: "{{ vault_postgres_password }}"
+  SECRET_KEY: "{{ vault_secret_key }}"
+  JWT_SECRET_KEY: "{{ vault_jwt_secret_key }}"
+  GRAFANA_ADMIN_PASSWORD: "{{ vault_grafana_admin_password }}"

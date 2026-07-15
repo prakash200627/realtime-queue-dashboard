@@ -1,0 +1,18 @@
+namespace: realtime-queue-dashboard
+domain: realtime-queue-dashboard-prakash.duckdns.org
+backend:
+  image: bhavaniprakash/realtime-queue-backend
+  tag: latest
+  replicas: 1
+frontend:
+  image: bhavaniprakash/realtime-queue-frontend
+  tag: latest
+  replicas: 2
+existingSecret: "" # Required: contains SECRET_KEY, JWT_SECRET_KEY, DATABASE_URL
+postgres:
+  image: postgres:16-alpine
+  storage: 5Gi
+  existingSecret: "" # Required: contains POSTGRES_PASSWORD
+redis: { image: redis:7-alpine }
+hpa: { minReplicas: 2, maxReplicas: 5, averageCpuUtilization: 70 }
+ingress: { className: nginx, tlsSecret: realtime-queue-tls }

@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: backend, namespace: {{ .Values.namespace }} }
+spec:
+  replicas: {{ .Values.backend.replicas }}
+  selector: { matchLabels: { app: backend } }
+  template:
+    metadata: { labels: { app: backend } }
+    spec:
+      containers:
+        - name: backend
+          image: {{ .Values.backend.image }}:{{ .Values.backend.tag }}
+          ports: [{ containerPort: 5000 }]
+          envFrom: [{ configMapRef: { name: realtime-queue-config } }, { secretRef: { name: {{ include "rq.secret" . }} } }]
+          readinessProbe: { httpGet: { path: /health, port: 5000 }, initialDelaySeconds: 10 }
+          livenessProbe: { httpGet: { path: /health/ws, port: 5000 }, initialDelaySeconds: 20 }
+          resources: { requests: { cpu: 100m, memory: 128Mi }, limits: { cpu: 500m, memory: 512Mi } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: backend, namespace: {{ .Values.namespace }} }
+spec: { selector: { app: backend }, ports: [{ port: 5000, targetPort: 5000 }] }

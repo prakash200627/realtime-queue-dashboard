@@ -1,0 +1,11 @@
+{
+  "title": "Realtime Queue Dashboard Backend",
+  "panels": [
+    {"title":"Request count","type":"stat","targets":[{"expr":"sum(flask_http_request_total)"}]},
+    {"title":"Request rate","type":"timeseries","targets":[{"expr":"sum(rate(flask_http_request_total[5m]))"}]},
+    {"title":"Backend health","type":"stat","targets":[{"expr":"up{job=\"realtime-queue-backend\"}"}]},
+    {"title":"WebSocket connections","type":"timeseries","targets":[{"expr":"websocket_connections_active"}]}
+  ],
+  "schemaVersion": 39,
+  "version": 1
+}

@@ -1,0 +1,6 @@
+apiVersion: v2
+name: realtime-queue-dashboard
+description: GitOps-ready Helm chart for the realtime queue dashboard
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
