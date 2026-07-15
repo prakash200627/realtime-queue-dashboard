@@ -57,11 +57,14 @@ def create_app(config_class=Config):
     limiter.init_app(app)
 
     # Prometheus Metrics Setup
+    # PrometheusMetrics must only be registered once per process; guard against
+    # repeated calls from pytest fixtures that invoke create_app() multiple times.
     from prometheus_flask_exporter import PrometheusMetrics
-    from prometheus_client import Gauge, generate_latest, CONTENT_TYPE_LATEST
+    from prometheus_client import generate_latest, CONTENT_TYPE_LATEST
     from flask import Response
-    metrics = PrometheusMetrics(app, path=None)
-    websocket_connections = Gauge('websocket_connections_active', 'Number of active WebSocket connections')
+    if not app.extensions.get("prometheus_metrics_registered"):
+        PrometheusMetrics(app, path=None)
+        app.extensions["prometheus_metrics_registered"] = True
 
     @app.route('/metrics')
     def metrics_view():
