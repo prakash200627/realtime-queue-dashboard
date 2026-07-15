@@ -2,9 +2,11 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
-    branches: [main]
+    branches:
+      - main
 
 env:
   BACKEND_IMAGE: bhavaniprakash/realtime-queue-backend
@@ -13,47 +15,79 @@ env:
 jobs:
   test:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-python@v5
-        with: { python-version: '3.11' }
+        with:
+          python-version: "3.11"
+
       - run: pip install -r backend/requirements.txt -r backend/requirements-dev.txt
+
       - run: pytest backend/tests
 
   build:
     needs: test
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
-        with: { node-version: '20', cache: 'npm', cache-dependency-path: frontend/package-lock.json }
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
       - run: npm ci --prefix frontend
+
       - run: npm run build --prefix frontend
+
       - uses: docker/setup-buildx-action@v3
+
       - uses: docker/build-push-action@v6
-        with: { context: ./backend, push: false, tags: ${{ env.BACKEND_IMAGE }}:${{ github.sha }} }
+        with:
+          context: ./backend
+          push: false
+          tags: ${{ env.BACKEND_IMAGE }}:${{ github.sha }}
+
       - uses: docker/build-push-action@v6
-        with: { context: ./frontend, push: false, tags: ${{ env.FRONTEND_IMAGE }}:${{ github.sha }} }
+        with:
+          context: ./frontend
+          push: false
+          tags: ${{ env.FRONTEND_IMAGE }}:${{ github.sha }}
 
   push:
     needs: build
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    permissions: { contents: read }
+
+    permissions:
+      contents: read
+
     steps:
       - uses: actions/checkout@v4
+
       - uses: docker/setup-buildx-action@v3
+
       - uses: docker/login-action@v3
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
+
       - uses: docker/build-push-action@v6
         with:
           context: ./backend
           push: true
-          tags: ${{ env.BACKEND_IMAGE }}:latest,${{ env.BACKEND_IMAGE }}:${{ github.sha }}
+          tags: |
+            ${{ env.BACKEND_IMAGE }}:latest
+            ${{ env.BACKEND_IMAGE }}:${{ github.sha }}
+
       - uses: docker/build-push-action@v6
         with:
           context: ./frontend
           push: true
-          tags: ${{ env.FRONTEND_IMAGE }}:latest,${{ env.FRONTEND_IMAGE }}:${{ github.sha }}
+          tags: |
+            ${{ env.FRONTEND_IMAGE }}:latest
+            ${{ env.FRONTEND_IMAGE }}:${{ github.sha }}
