@@ -25,7 +25,9 @@ jobs:
 
       - run: pip install -r backend/requirements.txt -r backend/requirements-dev.txt
 
-      - run: pytest backend/tests
+      - run: |
+          export PYTHONPATH=$GITHUB_WORKSPACE/backend
+          pytest backend/tests
 
   build:
     needs: test
